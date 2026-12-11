@@ -69,14 +69,60 @@ docs/               Architecture, API, and payment notes
 
 ## Database setup
 
-Create a PostgreSQL database named `talentbridge` (or use another name through
-`DB_NAME`). Set the database connection values in `backend/.env`.
+The current application schema is stored in
+`backend/talentbridge_schema.sql` and represents baseline version 011. The
+historical migrations `001`–`011` remain in `backend/migrations/`; they are
+not replayed on fresh installs because their effects are already included in
+the current-schema baseline.
 
-The repository contains incremental migrations under `backend/migrations/`;
-it does not contain a complete initial schema/bootstrap script or a migration
-runner. Provision the base application schema before applying the incremental
-migrations in order. Do not treat the incremental migrations as a fresh
-database initializer.
+### Initialize a new, empty database
+
+Create a PostgreSQL database named `talentbridge` (or use another name through
+`DB_NAME`), configure the `DB_*` values in `backend/.env`, then run:
+
+```sh
+cd backend
+npm run db:migrate
+```
+
+The runner initializes only an empty database from the current schema, records
+baseline version 011, and applies any later numbered migrations. Future
+migrations start at `012` and are applied in numeric order. Do not edit or
+replay migrations `001`–`011`.
+
+The command is an explicit deployment/release step; the API does not run
+migrations at startup. Run it before starting the application, and allow only
+one deployment process to run it at a time (the runner also takes a PostgreSQL
+advisory lock).
+
+### Adopt an existing database
+
+Back up the database first and compare its schema to the current baseline.
+For an existing, untracked database, the regular `db:migrate` command fails
+closed and does not apply schema changes. After confirming that the schema is
+already at version 011, record the baseline with:
+
+```sh
+cd backend
+npm run db:baseline-existing -- --confirm-current-schema
+```
+
+This explicit command checks the public table and sequence inventories and
+key version-011 indexes, constraints, enum, function, and triggers. It creates
+the migration tracking table and baseline record only; it does not apply the
+schema dump or migrations `001`–`011`. The operator must still review the
+schema and take a backup before using it. Do not use this command to upgrade
+an older or otherwise unverified database.
+
+### Render PostgreSQL
+
+The backend currently reads individual `DB_HOST`, `DB_PORT`, `DB_NAME`,
+`DB_USER`, and `DB_PASSWORD` values. Map the corresponding Render database
+connection details to those environment variables for both the application
+service and its migration/release command. Do not commit credentials. The
+current pool configuration does not enable PostgreSQL TLS; do not use a
+connection endpoint that requires TLS until the application is updated to
+support it.
 
 ## Local setup
 

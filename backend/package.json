@@ -9,6 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "db:migrate": "node scripts/migrate.js migrate",
+    "db:baseline-existing": "node scripts/migrate.js baseline-existing",
     "test": "jest --runInBand"
   },
   "keywords": [],

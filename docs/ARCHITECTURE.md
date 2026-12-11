@@ -46,11 +46,24 @@ on ephemeral deployment filesystems.
 ## Database and migrations
 
 Controllers issue parameterized PostgreSQL queries through the shared pool.
-`backend/migrations` contains incremental SQL changes, including contract,
-payment, review, message-index, and company-index changes. The repository does
-not include a complete initial schema/bootstrap script or a migration runner.
-Provision the baseline schema separately and apply applicable incremental
-migrations in order.
+`backend/talentbridge_schema.sql` is the current schema baseline at version
+011. The historical migrations `001`–`011` are retained, but their effects
+are already represented in that baseline and they are never replayed on top
+of it. New incremental migrations start at `012`.
+
+Run `npm run db:migrate` from `backend` as an explicit release step before
+starting the application. It bootstraps a confirmed-empty database, records
+the baseline and applies pending future migrations under an advisory lock.
+The application does not migrate at startup. An untracked non-empty database
+is rejected; after reviewing and backing up a database already at version
+011, use `npm run db:baseline-existing -- --confirm-current-schema` to record
+the baseline without applying its schema SQL.
+
+The runner records migration versions and checksums in
+`public.schema_migrations`, and rejects changed or missing applied migrations.
+New migration files must use increasing numeric prefixes and should not
+include their own transaction-control statements; each file is applied in a
+transaction by the runner.
 
 ## Configuration boundary
 
