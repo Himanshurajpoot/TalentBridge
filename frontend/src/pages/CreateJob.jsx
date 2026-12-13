@@ -14,6 +14,7 @@ function CreateJob() {
     const [companyRetryCount, setCompanyRetryCount] = useState(0);
     const [companyName, setCompanyName] = useState("");
     const [creatingCompany, setCreatingCompany] = useState(false);
+    const [showCompanyForm, setShowCompanyForm] = useState(false);
     const [companyCreationError, setCompanyCreationError] = useState("");
     const [companyCreationSuccess, setCompanyCreationSuccess] =
         useState("");
@@ -92,6 +93,18 @@ function CreateJob() {
         }));
     };
 
+    const handleCompanyChange = (event) => {
+        if (event.target.value === "new") {
+            setCompanyCreationError("");
+            setCompanyCreationSuccess("");
+            setShowCompanyForm(true);
+            return;
+        }
+
+        setShowCompanyForm(false);
+        handleChange(event);
+    };
+
     const handleCreateCompany = async (event) => {
         event.preventDefault();
 
@@ -114,6 +127,7 @@ function CreateJob() {
                 ...current,
                 companyId: String(company.id),
             }));
+            setShowCompanyForm(false);
             setCompanyName("");
             setCompanyCreationSuccess(
                 "Company created. You can now continue posting your job."
@@ -128,6 +142,63 @@ function CreateJob() {
             setCreatingCompany(false);
         }
     };
+
+    const companyCreationForm = (
+        <>
+            {companyCreationError && (
+                <div
+                    role="alert"
+                    className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                >
+                    {companyCreationError}
+                </div>
+            )}
+
+            <form
+                onSubmit={handleCreateCompany}
+                className="mt-5"
+            >
+                <label
+                    htmlFor="companyName"
+                    className="block text-sm font-medium text-gray-700"
+                >
+                    Company Name
+                </label>
+                <input
+                    id="companyName"
+                    name="companyName"
+                    type="text"
+                    value={companyName}
+                    onChange={(event) =>
+                        setCompanyName(event.target.value)
+                    }
+                    required
+                    className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                    placeholder="Your company name"
+                />
+                <div className="mt-4 flex items-center gap-3">
+                    <button
+                        type="submit"
+                        disabled={creatingCompany}
+                        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {creatingCompany
+                            ? "Creating company..."
+                            : "Create Company"}
+                    </button>
+                    {companies.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowCompanyForm(false)}
+                            className="text-sm font-medium text-gray-600 hover:text-gray-800"
+                        >
+                            Cancel
+                        </button>
+                    )}
+                </div>
+            </form>
+        </>
+    );
 
     const handleSkillChange = (skillId) => {
         setSelectedSkillIds((current) => {
@@ -240,47 +311,7 @@ function CreateJob() {
                                 be available here.
                             </p>
 
-                            {companyCreationError && (
-                                <div
-                                    role="alert"
-                                    className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
-                                >
-                                    {companyCreationError}
-                                </div>
-                            )}
-
-                            <form
-                                onSubmit={handleCreateCompany}
-                                className="mt-5"
-                            >
-                                <label
-                                    htmlFor="companyName"
-                                    className="block text-sm font-medium text-gray-700"
-                                >
-                                    Company Name
-                                </label>
-                                <input
-                                    id="companyName"
-                                    name="companyName"
-                                    type="text"
-                                    value={companyName}
-                                    onChange={(event) =>
-                                        setCompanyName(event.target.value)
-                                    }
-                                    required
-                                    className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blue-500"
-                                    placeholder="Your company name"
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={creatingCompany}
-                                    className="mt-4 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    {creatingCompany
-                                        ? "Creating company..."
-                                        : "Create Company"}
-                                </button>
-                            </form>
+                            {companyCreationForm}
                         </section>
                     ) : (
                         <>
@@ -291,6 +322,24 @@ function CreateJob() {
                                 >
                                     {companyCreationSuccess}
                                 </p>
+                            )}
+                            {showCompanyForm && (
+                                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                                    <section
+                                        role="dialog"
+                                        aria-modal="true"
+                                        aria-labelledby="create-company-title"
+                                        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+                                    >
+                                        <h2
+                                            id="create-company-title"
+                                            className="font-semibold text-gray-900"
+                                        >
+                                            Create New Company
+                                        </h2>
+                                        {companyCreationForm}
+                                    </section>
+                                </div>
                             )}
                             <form
                                 onSubmit={handleSubmit}
@@ -308,7 +357,7 @@ function CreateJob() {
                                     id="companyId"
                                     name="companyId"
                                     value={formData.companyId}
-                                    onChange={handleChange}
+                                    onChange={handleCompanyChange}
                                     required
                                     className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blue-500"
                                 >
@@ -324,6 +373,9 @@ function CreateJob() {
                                             {company.name}
                                         </option>
                                     ))}
+                                    <option value="new">
+                                        + Create New Company
+                                    </option>
                                 </select>
                             </div>
 
