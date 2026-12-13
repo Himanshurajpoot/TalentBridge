@@ -326,9 +326,13 @@ export default function NotificationBell() {
         >
             <button
                 type="button"
-                onClick={() =>
-                    setOpen((current) => !current)
-                }
+                onClick={() => {
+                    if (!open && unreadCount > 0) {
+                        void markAllAsRead();
+                    }
+
+                    setOpen((current) => !current);
+                }}
                 aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
                 aria-expanded={open}
                 className="relative rounded-lg p-2 text-slate-700 hover:bg-slate-100"
